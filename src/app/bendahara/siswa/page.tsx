@@ -341,12 +341,12 @@ export default function SiswaPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/50 text-slate-500 text-sm border-b border-slate-100">
-                <th className="p-4 font-medium">Nama Siswa</th>
-                <th className="p-4 font-medium">NISN</th>
-                <th className="p-4 font-medium">Kelas</th>
-                <th className="p-4 font-medium">No. HP Wali</th>
-                <th className="p-4 font-medium text-center">Status</th>
-                <th className="p-4 font-medium text-center">Aksi</th>
+                <th className="p-4 font-medium whitespace-nowrap">Nama Siswa</th>
+                <th className="p-4 font-medium whitespace-nowrap">NISN</th>
+                <th className="p-4 font-medium whitespace-nowrap">Kelas</th>
+                <th className="p-4 font-medium whitespace-nowrap">No. HP Wali</th>
+                <th className="p-4 font-medium text-center whitespace-nowrap">Status</th>
+                <th className="p-4 font-medium text-center whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -368,18 +368,18 @@ export default function SiswaPage() {
 
                   return (
                     <tr key={student.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
-                      <td className="p-4 font-medium text-slate-700">{student.nama_lengkap}</td>
-                      <td className="p-4 text-slate-600">{student.nis}</td>
-                      <td className="p-4 text-slate-600">{student.kelas} {student.rombel}</td>
-                      <td className="p-4 text-slate-600 font-medium">{noHpWali}</td>
-                      <td className="p-4 text-center">
+                      <td className="p-4 font-medium text-slate-700 whitespace-nowrap">{student.nama_lengkap}</td>
+                      <td className="p-4 text-slate-600 whitespace-nowrap">{student.nis}</td>
+                      <td className="p-4 text-slate-600 whitespace-nowrap">{student.kelas} {student.rombel}</td>
+                      <td className="p-4 text-slate-600 font-medium whitespace-nowrap">{noHpWali}</td>
+                      <td className="p-4 text-center whitespace-nowrap">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                           student.status === 'aktif' ? 'bg-success/10 text-success' : 'bg-slate-100 text-slate-500'
                         }`}>
                           {student.status.toUpperCase()}
                         </span>
                       </td>
-                      <td className="p-4 text-center">
+                      <td className="p-4 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-2">
                           <button 
                             onClick={() => handleEditClick(student)}
