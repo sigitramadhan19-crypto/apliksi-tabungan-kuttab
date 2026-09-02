@@ -23,6 +23,7 @@ export default function RekapPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [kelasFilter, setKelasFilter] = useState("");
+  const [rombelFilter, setRombelFilter] = useState("");
   const [search, setSearch] = useState("");
 
   const supabase = createClient();
@@ -80,7 +81,8 @@ export default function RekapPage() {
   const filteredTransactions = transactions.filter(t => {
     const matchSearch = t.students?.nama_lengkap.toLowerCase().includes(search.toLowerCase());
     const matchKelas = kelasFilter ? t.students?.kelas === kelasFilter : true;
-    return matchSearch && matchKelas;
+    const matchRombel = rombelFilter ? t.students?.rombel === rombelFilter : true;
+    return matchSearch && matchKelas && matchRombel;
   });
 
   // Kalkulasi Ringkasan
@@ -179,6 +181,19 @@ export default function RekapPage() {
             <option value="4">Kelas 4</option>
             <option value="5">Kelas 5</option>
             <option value="6">Kelas 6</option>
+          </select>
+        </div>
+        <div className="flex flex-col w-full md:w-auto">
+          <label className="text-xs font-semibold text-slate-500 mb-1 ml-1">Filter Rombel</label>
+          <select 
+            value={rombelFilter}
+            onChange={(e) => setRombelFilter(e.target.value)}
+            className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white outline-none"
+          >
+            <option value="">Semua Rombel</option>
+            <option value="A">Rombel A</option>
+            <option value="B">Rombel B</option>
+            <option value="C">Rombel C</option>
           </select>
         </div>
       </div>
