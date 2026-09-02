@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Wallet, TrendingUp, Users } from "lucide-react";
+import { Wallet, TrendingUp, Users, CheckCircle } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
 export default function DashboardBendahara() {
   const [totalTabungan, setTotalTabungan] = useState(0);
   const [totalSiswa, setTotalSiswa] = useState(0);
   const [setoranBulanIni, setSetoranBulanIni] = useState(0);
+  const [totalSiswaLunas, setTotalSiswaLunas] = useState(0);
   const supabase = createClient();
 
   useEffect(() => {
@@ -20,23 +21,29 @@ export default function DashboardBendahara() {
     setTotalSiswa(count || 0);
 
     // 2. Fetch all active transactions for summing
-    const { data: trx } = await supabase.from("transactions").select("jenis, nominal, tanggal").eq("status", "aktif");
+    const { data: trx } = await supabase.from("transactions").select("jenis, nominal, tanggal, student_id").eq("status", "aktif");
     
     if (trx) {
       let sumTabungan = 0;
       let sumSetoranBulanIni = 0;
+      const studentBalances: Record<string, number> = {};
       
       const currentMonth = new Date().getMonth();
       const currentYear = new Date().getFullYear();
 
       trx.forEach(t => {
         const nominal = Number(t.nominal);
+        const studentId = t.student_id;
         
+        if (!studentBalances[studentId]) studentBalances[studentId] = 0;
+
         // Hitung total saldo
         if (t.jenis === 'setor') {
           sumTabungan += nominal;
+          studentBalances[studentId] += nominal;
         } else if (t.jenis === 'tarik') {
           sumTabungan -= nominal;
+          studentBalances[studentId] -= nominal;
         }
 
         // Hitung setoran bulan ini
@@ -46,8 +53,14 @@ export default function DashboardBendahara() {
         }
       });
 
+      let lunasCount = 0;
+      Object.values(studentBalances).forEach(balance => {
+        if (balance >= 115000) lunasCount++;
+      });
+
       setTotalTabungan(sumTabungan);
       setSetoranBulanIni(sumSetoranBulanIni);
+      setTotalSiswaLunas(lunasCount);
     }
   };
 
@@ -106,11 +119,28 @@ export default function DashboardBendahara() {
 
       {/* Detail Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="glass-panel p-6">
-          <h3 className="font-bold text-slate-800 mb-4">Statistik Penggunaan</h3>
-          <div className="h-64 flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-            <p>Fitur grafik akan hadir pada pembaruan selanjutnya.</p>
+        <div className="glass-panel p-6 relative overflow-hidden group border-l-4 border-l-primary">
+          <div className="absolute right-[-5%] top-[-10%] w-32 h-32 bg-primary/5 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+          <div className="flex items-start justify-between relative z-10 mb-4">
+            <h3 className="font-bold text-slate-800">Siswa Lunas Bayaran</h3>
+            <div className="p-2 bg-primary/10 rounded-lg text-primary">
+              <CheckCircle className="w-5 h-5" />
+            </div>
           </div>
+          <div className="flex items-end gap-3 mt-4">
+            <h2 className="text-4xl font-bold text-slate-800">{totalSiswaLunas}</h2>
+            <p className="text-slate-500 mb-1 font-medium">dari {totalSiswa} siswa aktif</p>
+          </div>
+          <div className="mt-6 w-full bg-slate-100 rounded-full h-2.5">
+            <div 
+              className="bg-primary h-2.5 rounded-full transition-all duration-1000" 
+              style={{ width: `${totalSiswa === 0 ? 0 : Math.min(100, Math.round((totalSiswaLunas / totalSiswa) * 100))}%` }}
+            ></div>
+          </div>
+          <p className="text-xs text-slate-400 mt-3 flex items-center justify-between">
+            <span>Target bayaran: {formatRupiah(115000)}</span>
+            <span className="font-semibold text-primary">{totalSiswa === 0 ? 0 : Math.round((totalSiswaLunas / totalSiswa) * 100)}% Lunas</span>
+          </p>
         </div>
 
         <div className="glass-panel p-6">
