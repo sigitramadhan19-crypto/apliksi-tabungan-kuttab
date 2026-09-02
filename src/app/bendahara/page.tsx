@@ -16,8 +16,8 @@ export default function DashboardBendahara() {
   }, []);
 
   const fetchDashboardData = async () => {
-    // 1. Total Siswa Aktif
-    const { data: activeStudents } = await supabase.from("students").select("id, ikut_mabit").eq("status", "aktif");
+    const { data: activeStudents, error } = await supabase.from("students").select("*").eq("status", "aktif");
+    if (error) console.error("Error fetching students:", error);
     setTotalSiswa(activeStudents?.length || 0);
 
     // 2. Fetch all active transactions for summing

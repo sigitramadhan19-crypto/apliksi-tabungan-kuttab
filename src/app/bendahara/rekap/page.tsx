@@ -33,7 +33,11 @@ export default function RekapPage() {
 
   const fetchStudentStatuses = async () => {
     setLoadingStatuses(true);
-    const { data: studentsData } = await supabase.from("students").select("id, nama_lengkap, kelas, rombel, ikut_mabit").eq("status", "aktif").order("nama_lengkap");
+    const { data: studentsData, error: studentsError } = await supabase
+      .from("students")
+      .select("*")
+      .eq("status", "aktif")
+      .order("nama_lengkap");
     const { data: trxData } = await supabase.from("transactions").select("jenis, nominal, student_id").eq("status", "aktif");
     
     if (studentsData && trxData) {
