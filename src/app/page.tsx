@@ -12,14 +12,14 @@ export default function Home() {
         </div>
         
         <div className="space-y-4">
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-800">
-            Tabungan Siswa
+          <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800 tracking-tight">
+            Tabungan Mabit
           </h1>
           <h2 className="text-lg sm:text-xl font-medium text-slate-600">
             SD Qu Kuttab Zad
           </h2>
-          <p className="text-slate-500 pt-2">
-            Pantau tabungan ananda dengan mudah, transparan, dan aman.
+          <p className="text-lg md:text-xl text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+            Pantau tabungan mabit ananda dengan mudah, transparan, dan aman.
           </p>
         </div>
 

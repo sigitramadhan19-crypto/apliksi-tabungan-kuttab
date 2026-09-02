@@ -12,13 +12,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Tabungan Siswa | SD Qu Kuttab Zad",
-  description: "Aplikasi pemantauan tabungan siswa SD Qu Kuttab Zad - Yayasan Zad Al-Insaniyyah",
+  title: "Tabungan Mabit | SD Qu Kuttab Zad",
+  description: "Aplikasi pemantauan tabungan mabit siswa SD Qu Kuttab Zad - Yayasan Zad Al-Insaniyyah",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Tabungan Kuttab",
+    title: "Tabungan Mabit",
   },
 };
 

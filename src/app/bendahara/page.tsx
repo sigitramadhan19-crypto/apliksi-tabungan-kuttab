@@ -17,8 +17,8 @@ export default function DashboardBendahara() {
 
   const fetchDashboardData = async () => {
     // 1. Total Siswa Aktif
-    const { count } = await supabase.from("students").select("*", { count: "exact", head: true }).eq("status", "aktif");
-    setTotalSiswa(count || 0);
+    const { data: activeStudents } = await supabase.from("students").select("id, ikut_mabit").eq("status", "aktif");
+    setTotalSiswa(activeStudents?.length || 0);
 
     // 2. Fetch all active transactions for summing
     const { data: trx } = await supabase.from("transactions").select("jenis, nominal, tanggal, student_id").eq("status", "aktif");
@@ -54,8 +54,12 @@ export default function DashboardBendahara() {
       });
 
       let lunasCount = 0;
-      Object.values(studentBalances).forEach(balance => {
-        if (balance >= 115000) lunasCount++;
+      activeStudents?.forEach(student => {
+        const balance = studentBalances[student.id] || 0;
+        const target = student.ikut_mabit !== false ? 115000 : 58000;
+        if (balance >= target) {
+          lunasCount++;
+        }
       });
 
       setTotalTabungan(sumTabungan);
@@ -138,7 +142,7 @@ export default function DashboardBendahara() {
             ></div>
           </div>
           <p className="text-xs text-slate-400 mt-3 flex items-center justify-between">
-            <span>Target bayaran: {formatRupiah(115000)}</span>
+            <span>Target menyesuaikan Mabit</span>
             <span className="font-semibold text-primary">{totalSiswa === 0 ? 0 : Math.round((totalSiswaLunas / totalSiswa) * 100)}% Lunas</span>
           </p>
         </div>

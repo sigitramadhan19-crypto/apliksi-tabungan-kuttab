@@ -33,7 +33,7 @@ export default function OrangTuaLayout({
               <Wallet className="w-6 h-6" />
             </div>
             <div className="font-bold text-slate-800">
-              Tabungan Anak
+              Tabungan Mabit Anak
             </div>
           </div>
 

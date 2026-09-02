@@ -46,7 +46,7 @@ export default function BendaharaLayout({
             <Wallet className="w-6 h-6" />
           </div>
           <div className="font-bold text-slate-800 leading-tight">
-            Tabungan <br />
+            Tabungan Mabit <br />
             <span className="text-sm font-normal text-slate-500">SD Qu Kuttab Zad</span>
           </div>
         </div>
@@ -90,7 +90,7 @@ export default function BendaharaLayout({
         <header className="md:hidden bg-white border-b border-slate-200 p-4 flex justify-between items-center sticky top-0 z-20">
           <div className="flex items-center gap-2 font-bold text-slate-800">
             <Wallet className="w-5 h-5 text-primary" />
-            Tabungan
+            Tabungan Mabit
           </div>
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

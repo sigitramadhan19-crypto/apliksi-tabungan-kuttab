@@ -74,7 +74,7 @@ export default function LoginPage() {
             </div>
             <h1 className="text-2xl font-bold text-slate-800">Masuk Akun</h1>
             <p className="text-slate-500 text-sm mt-1 text-center">
-              Masukkan email dan kata sandi Anda untuk mengakses Tabungan Siswa
+              Masukkan email dan kata sandi Anda untuk mengakses Tabungan Mabit
             </p>
           </div>
 

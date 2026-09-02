@@ -12,6 +12,7 @@ interface Student {
   kelas: string;
   rombel: string | null;
   status: string;
+  ikut_mabit: boolean;
   student_parent?: { parents?: { id: string, no_hp?: string } }[];
 }
 
@@ -36,6 +37,7 @@ export default function SiswaPage() {
   const [kelas, setKelas] = useState("4");
   const [rombel, setRombel] = useState("");
   const [noHp, setNoHp] = useState("");
+  const [ikutMabit, setIkutMabit] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -70,6 +72,7 @@ export default function SiswaPage() {
     setKelas("4");
     setRombel("");
     setNoHp("");
+    setIkutMabit(true);
     setShowModal(false);
   };
 
@@ -84,6 +87,7 @@ export default function SiswaPage() {
     setKelas(student.kelas);
     setRombel(student.rombel || "");
     setNoHp(parentData?.no_hp || "");
+    setIkutMabit(student.ikut_mabit !== false);
     setShowModal(true);
   };
 
@@ -118,6 +122,7 @@ export default function SiswaPage() {
           nis: nis,
           kelas: kelas,
           rombel: rombel || null,
+          ikut_mabit: ikutMabit,
         })
         .eq("id", editingStudentId);
 
@@ -151,6 +156,7 @@ export default function SiswaPage() {
           kelas: kelas,
           rombel: rombel || null,
           status: "aktif",
+          ikut_mabit: ikutMabit,
         },
       ]).select().single();
 
@@ -183,7 +189,7 @@ export default function SiswaPage() {
 
   const downloadTemplate = () => {
     const ws = XLSX.utils.json_to_sheet([
-      { nama_lengkap: "Fulan bin Fulan", nis: "123456", kelas: "4", rombel: "A", no_hp_orang_tua: "6281234567890" }
+      { nama_lengkap: "Fulan bin Fulan", nis: "123456", kelas: "4", rombel: "A", no_hp_orang_tua: "6281234567890", ikut_mabit: "Ya" }
     ]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Template Siswa");
@@ -216,7 +222,8 @@ export default function SiswaPage() {
           kelas: String(row.kelas || "4"),
           rombel: row.rombel ? String(row.rombel) : null,
           no_hp: String(row.no_hp_orang_tua || ""),
-          status: "aktif"
+          status: "aktif",
+          ikut_mabit: row.ikut_mabit?.toString().toLowerCase() === "tidak" ? false : true
         })).filter(row => row.nama_lengkap && row.nis);
 
         if (insertData.length === 0) {
@@ -230,7 +237,7 @@ export default function SiswaPage() {
 
         for (const row of insertData) {
           const { data: student, error: studentError } = await supabase.from("students").insert([
-            { nama_lengkap: row.nama_lengkap, nis: row.nis, kelas: row.kelas, rombel: row.rombel, status: row.status }
+            { nama_lengkap: row.nama_lengkap, nis: row.nis, kelas: row.kelas, rombel: row.rombel, status: row.status, ikut_mabit: row.ikut_mabit }
           ]).select().single();
           
           if (studentError || !student) { 
@@ -345,6 +352,7 @@ export default function SiswaPage() {
                 <th className="p-4 font-medium whitespace-nowrap">NISN</th>
                 <th className="p-4 font-medium whitespace-nowrap">Kelas</th>
                 <th className="p-4 font-medium whitespace-nowrap">No. HP Wali</th>
+                <th className="p-4 font-medium text-center whitespace-nowrap">Mabit</th>
                 <th className="p-4 font-medium text-center whitespace-nowrap">Status</th>
                 <th className="p-4 font-medium text-center whitespace-nowrap">Aksi</th>
               </tr>
@@ -372,6 +380,13 @@ export default function SiswaPage() {
                       <td className="p-4 text-slate-600 whitespace-nowrap">{student.nis}</td>
                       <td className="p-4 text-slate-600 whitespace-nowrap">{student.kelas} {student.rombel}</td>
                       <td className="p-4 text-slate-600 font-medium whitespace-nowrap">{noHpWali}</td>
+                      <td className="p-4 text-center whitespace-nowrap">
+                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                          student.ikut_mabit !== false ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-500'
+                        }`}>
+                          {student.ikut_mabit !== false ? "Ikut" : "Tidak"}
+                        </span>
+                      </td>
                       <td className="p-4 text-center whitespace-nowrap">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                           student.status === 'aktif' ? 'bg-success/10 text-success' : 'bg-slate-100 text-slate-500'
@@ -449,6 +464,18 @@ export default function SiswaPage() {
                   <label className="block text-sm font-semibold text-slate-700 mb-1.5">Rombel (Opsional)</label>
                   <input type="text" placeholder="Misal: A" value={rombel} onChange={(e) => setRombel(e.target.value.toUpperCase())} maxLength={2} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-primary outline-none text-slate-900" />
                 </div>
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    checked={ikutMabit} 
+                    onChange={(e) => setIkutMabit(e.target.checked)} 
+                    className="w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary"
+                  />
+                  <span className="text-sm font-semibold text-slate-700">Ikut Program Mabit</span>
+                </label>
               </div>
 
               <div className="pt-4 flex gap-3">
