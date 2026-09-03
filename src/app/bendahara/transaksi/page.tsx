@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Search, X, ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
+import { Plus, Search, X, ArrowDownToLine, ArrowUpFromLine, Trash2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
 interface Transaction {
@@ -130,6 +130,19 @@ export default function TransaksiPage() {
     return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(number);
   };
 
+  const handleDeleteTransaction = async (id: string, nominal: number, jenis: string) => {
+    if (!window.confirm(`Yakin ingin menghapus transaksi ${jenis} sebesar ${formatRupiah(nominal)} ini?`)) {
+      return;
+    }
+
+    const { error } = await supabase.from("transactions").delete().eq("id", id);
+    if (!error) {
+      fetchTransactions();
+    } else {
+      alert("Gagal menghapus transaksi: " + error.message);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -169,13 +182,14 @@ export default function TransaksiPage() {
                 <th className="p-4 font-medium">Jenis</th>
                 <th className="p-4 font-medium text-right">Nominal</th>
                 <th className="p-4 font-medium">Metode</th>
+                <th className="p-4 font-medium text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={5} className="p-8 text-center text-slate-400">Memuat data...</td></tr>
+                <tr><td colSpan={6} className="p-8 text-center text-slate-400">Memuat data...</td></tr>
               ) : transactions.length === 0 ? (
-                <tr><td colSpan={5} className="p-8 text-center text-slate-400">Belum ada data transaksi.</td></tr>
+                <tr><td colSpan={6} className="p-8 text-center text-slate-400">Belum ada data transaksi.</td></tr>
               ) : (
                 transactions.map((t) => (
                   <tr key={t.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
@@ -190,6 +204,15 @@ export default function TransaksiPage() {
                     </td>
                     <td className="p-4 text-right font-bold text-slate-700">{formatRupiah(t.nominal)}</td>
                     <td className="p-4 text-slate-600 capitalize">{t.metode}</td>
+                    <td className="p-4 text-right">
+                      <button 
+                        onClick={() => handleDeleteTransaction(t.id, t.nominal, t.jenis)}
+                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Hapus Transaksi"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
