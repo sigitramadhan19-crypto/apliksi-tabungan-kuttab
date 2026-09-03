@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Search, X, ArrowDownToLine, ArrowUpFromLine, Trash2 } from "lucide-react";
+import { Plus, Search, X, ArrowDownToLine, ArrowUpFromLine, Trash2, AlertTriangle } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
 interface Transaction {
@@ -40,6 +40,10 @@ export default function TransaksiPage() {
   const [metode, setMetode] = useState("cash");
   const [keterangan, setKeterangan] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Delete Modal State
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: "", nominal: 0, jenis: "" });
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchTransactions();
@@ -130,13 +134,17 @@ export default function TransaksiPage() {
     return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(number);
   };
 
-  const handleDeleteTransaction = async (id: string, nominal: number, jenis: string) => {
-    if (!window.confirm(`Yakin ingin menghapus transaksi ${jenis} sebesar ${formatRupiah(nominal)} ini?`)) {
-      return;
-    }
+  const handleDeleteTransaction = (id: string, nominal: number, jenis: string) => {
+    setDeleteModal({ isOpen: true, id, nominal, jenis });
+  };
 
-    const { error } = await supabase.from("transactions").delete().eq("id", id);
+  const confirmDeleteTransaction = async () => {
+    setIsDeleting(true);
+    const { error } = await supabase.from("transactions").delete().eq("id", deleteModal.id);
+    setIsDeleting(false);
+    
     if (!error) {
+      setDeleteModal({ isOpen: false, id: "", nominal: 0, jenis: "" });
       fetchTransactions();
     } else {
       alert("Gagal menghapus transaksi: " + error.message);
@@ -315,6 +323,39 @@ export default function TransaksiPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Hapus */}
+      {deleteModal.isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+            <div className="p-6 flex flex-col items-center text-center">
+              <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                <AlertTriangle className="w-8 h-8 text-red-500" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-800 mb-2">Hapus Transaksi?</h3>
+              <p className="text-slate-500 mb-6 text-sm">
+                Yakin ingin menghapus transaksi <span className="font-semibold text-slate-700 capitalize">{deleteModal.jenis}</span> sebesar <span className="font-bold text-slate-800">{formatRupiah(deleteModal.nominal)}</span>? Tindakan ini tidak dapat dibatalkan.
+              </p>
+              
+              <div className="flex gap-3 w-full">
+                <button 
+                  onClick={() => setDeleteModal({ isOpen: false, id: "", nominal: 0, jenis: "" })}
+                  className="flex-1 px-4 py-2.5 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+                >
+                  Batal
+                </button>
+                <button 
+                  onClick={confirmDeleteTransaction}
+                  disabled={isDeleting}
+                  className="flex-1 px-4 py-2.5 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-colors shadow-lg shadow-red-500/30 disabled:opacity-70 flex items-center justify-center"
+                >
+                  {isDeleting ? "Memproses..." : "Ya, Hapus"}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
